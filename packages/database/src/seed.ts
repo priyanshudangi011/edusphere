@@ -971,12 +971,19 @@ async function main() {
   const usersByEmail: Record<string, { id: string; email: string; fullName: string }> = {};
 
   for (const spec of usersSpec) {
+    const targetHash =
+      spec.role === Role.ADMIN ||
+      spec.role === Role.ASSESSOR ||
+      spec.role === Role.COURSE_AUTHOR ||
+      spec.role === Role.INSTRUCTOR
+        ? adminPasswordHash
+        : demoPasswordHash;
     const user = await prisma.user.upsert({
       where: { email: spec.email },
-      update: { fullName: spec.fullName },
+      update: { fullName: spec.fullName, passwordHash: targetHash },
       create: {
         email: spec.email,
-        passwordHash: spec.role === Role.ADMIN || spec.role === Role.ASSESSOR || spec.role === Role.COURSE_AUTHOR || spec.role === Role.INSTRUCTOR ? adminPasswordHash : demoPasswordHash,
+        passwordHash: targetHash,
         fullName: spec.fullName,
         bio: `Synthetic ${spec.role} profile for EduSphere assessment verification.`,
       },

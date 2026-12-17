@@ -31,4 +31,4 @@ USER nextjs
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000 || exit 1
-CMD ["npm", "run", "start", "--workspace=apps/web"]
+CMD ["sh", "-c", "cd /app/apps/web && npx next start -H 0.0.0.0 -p ${PORT:-3000}"]

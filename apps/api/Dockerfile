@@ -28,9 +28,9 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages/shared ./packages/shared
 COPY --from=builder /app/packages/database ./packages/database
 COPY --from=builder /app/apps/api ./apps/api
-RUN mkdir -p /app/storage/local-objects && chown -R edusphere:edusphere /app
+RUN sed -i 's/\r$//' /app/apps/api/start-prod.sh && chmod +x /app/apps/api/start-prod.sh && mkdir -p /app/storage/local-objects && chown -R edusphere:edusphere /app
 USER edusphere
 EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:4000/api/v1/health || exit 1
-CMD ["node", "apps/api/dist/server.js"]
+  CMD wget -qO- http://127.0.0.1:${PORT:-4000}/api/v1/health || exit 1
+CMD ["sh", "/app/apps/api/start-prod.sh"]

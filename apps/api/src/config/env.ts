@@ -12,7 +12,7 @@ const parseOrigins = (raw: string | undefined): string[] =>
 
 export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
-  API_PORT: Number(process.env.API_PORT ?? 4000),
+  API_PORT: Number(process.env.PORT ?? process.env.API_PORT ?? 4000),
   API_HOST: process.env.API_HOST ?? '0.0.0.0',
   APP_URL: process.env.APP_URL ?? 'http://localhost:3000',
   CORS_ORIGINS: parseOrigins(process.env.CORS_ORIGINS),
