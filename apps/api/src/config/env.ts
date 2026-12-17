@@ -7,8 +7,20 @@ dotenv.config();
 const parseOrigins = (raw: string | undefined): string[] =>
   (raw ?? 'http://localhost:3000,http://127.0.0.1:3000')
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => {
+      const trimmed = s.trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+      return `https://${trimmed}`;
+    })
     .filter(Boolean);
+
+const normalizeServiceUrl = (raw: string | undefined, fallback: string): string => {
+  const val = (raw ?? fallback).trim();
+  if (val.startsWith('http://') || val.startsWith('https://')) return val;
+  if (val.includes('localhost') || val.includes('127.0.0.1')) return `http://${val}`;
+  return `https://${val}`;
+};
 
 export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
@@ -30,7 +42,7 @@ export const env = {
   CSRF_SECRET: process.env.CSRF_SECRET ?? 'dev-only-csrf-secret',
   SERVICE_TO_SERVICE_SECRET:
     process.env.SERVICE_TO_SERVICE_SECRET ?? 'dev-only-s2s-hmac-secret-change-me',
-  LEARNING_AI_URL: process.env.LEARNING_AI_URL ?? 'http://localhost:8000',
+  LEARNING_AI_URL: normalizeServiceUrl(process.env.LEARNING_AI_URL, 'http://localhost:8000'),
   LEARNING_AI_TIMEOUT_MS: Number(process.env.LEARNING_AI_TIMEOUT_MS ?? 12000),
   LOCAL_STORAGE_DIR: path.resolve(
     process.cwd(),

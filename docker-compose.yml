@@ -122,6 +122,7 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+        NEXT_PUBLIC_ENABLE_DEMO_SWITCHER: "true"
     container_name: edusphere-web
     restart: unless-stopped
     depends_on:
