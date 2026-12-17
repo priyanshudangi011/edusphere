@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "EduSphere LMS API v1",
+    "_postman_id": "edusphere-lms-v1-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Auth - Login Learner",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data) {",
+              "  pm.collectionVariables.set('accessToken', json.data.accessToken);",
+              "  pm.collectionVariables.set('refreshToken', json.data.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"learner@edusphere.dev\",\n  \"password\": \"EduSphere!2026\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Courses - List Published Catalog",
+      "request": { "method": "GET", "url": "{{baseUrl}}/courses?pageSize=20" }
+    },
+    {
+      "name": "Learning - Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/learning/dashboard"
+      }
+    },
+    {
+      "name": "Learning - Verify Public Certificate",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/learning/certificates/verify/EDU-ORION-2026-0001"
+      }
+    },
+    {
+      "name": "AI - Grounded Assistant Chat",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Summarize semantic HTML landmarks\",\n  \"mode\": \"assistant\"\n}"
+        },
+        "url": "{{baseUrl}}/ai/chat"
+      }
+    },
+    {
+      "name": "AI - Propose Study Plan (Agent)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"Complete TypeScript module this week\"\n}"
+        },
+        "url": "{{baseUrl}}/ai/agent/study-plan"
+      }
+    }
+  ]
+}
