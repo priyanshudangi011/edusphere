@@ -1,17 +1,4 @@
-databases:
-  - name: edusphere-postgres
-    plan: free
-    region: singapore
-    databaseName: edusphere
-    user: edusphere
-
 services:
-  - type: keyvalue
-    name: edusphere-redis
-    plan: free
-    region: singapore
-    ipAllowList: []
-
   - type: web
     name: edusphere-learning-ai
     runtime: docker
@@ -39,15 +26,12 @@ services:
         value: production
       - key: ENABLE_EMBEDDED_OUTBOX_POLLER
         value: "true"
+      - key: ENABLE_BULLMQ_WORKER
+        value: "true"
       - key: DATABASE_URL
-        fromDatabase:
-          name: edusphere-postgres
-          property: connectionString
+        sync: false
       - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: edusphere-redis
-          property: connectionString
+        sync: false
       - key: LEARNING_AI_URL
         fromService:
           type: web

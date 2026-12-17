@@ -8,10 +8,12 @@ let redisHealthy = false;
 export function getRedisClient(): Redis | null {
   if (redisClient) return redisClient;
   try {
+    const isTls = env.REDIS_URL.startsWith('rediss://');
     redisClient = new Redis(env.REDIS_URL, {
       maxRetriesPerRequest: null,
       enableReadyCheck: true,
       lazyConnect: true,
+      ...(isTls ? { tls: { rejectUnauthorized: true } } : {}),
       retryStrategy(times: number) {
         if (times > 5) return null;
         return Math.min(times * 500, 3000);
