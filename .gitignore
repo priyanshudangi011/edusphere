@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Builds
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+!*.example
+
+# Logs & Artifacts
+logs/
+*.log
+npm-debug.log*
+playwright-report/
+test-results/
+coverage/
+.nyc_output/
+tmp/
+uploads/
+storage/local-objects/*
+!storage/local-objects/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
