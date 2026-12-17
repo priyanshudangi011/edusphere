@@ -9,7 +9,9 @@ RUN npm install --workspace=packages/shared --workspace=apps/web --include-works
 
 FROM base AS builder
 ARG NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+ARG NEXT_PUBLIC_ENABLE_DEMO_SWITCHER=true
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_ENABLE_DEMO_SWITCHER=$NEXT_PUBLIC_ENABLE_DEMO_SWITCHER
 COPY --from=deps /app/node_modules ./node_modules
 COPY packages/shared ./packages/shared
 COPY apps/web ./apps/web

@@ -46,6 +46,7 @@ jobs:
       PAYMENT_WEBHOOK_SECRET: ci-sandbox-webhook-secret
       AI_PROVIDER: mock
       NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+      NEXT_PUBLIC_ENABLE_DEMO_SWITCHER: "true"
 
     steps:
       - name: Checkout repository

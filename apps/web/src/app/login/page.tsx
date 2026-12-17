@@ -6,6 +6,10 @@ import { useRouter } from 'next/navigation';
 import { GraduationCap, Lock, Mail } from 'lucide-react';
 import { useAuth } from '@/components/Providers';
 
+const ENABLE_DEMO_SWITCHER =
+  process.env.NEXT_PUBLIC_ENABLE_DEMO_SWITCHER === 'true' ||
+  process.env.NODE_ENV !== 'production';
+
 const DEMO_ACCOUNTS = [
   { role: 'Learner', email: 'learner@edusphere.dev', name: 'Aarav Mehta' },
   { role: 'Instructor', email: 'instructor@edusphere.dev', name: 'Prof. Vikram Rao' },
@@ -17,8 +21,8 @@ const DEMO_ACCOUNTS = [
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState('learner@edusphere.dev');
-  const [password, setPassword] = useState('EduSphere!2026');
+  const [email, setEmail] = useState(ENABLE_DEMO_SWITCHER ? 'learner@edusphere.dev' : '');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -67,28 +71,38 @@ export default function LoginPage() {
             permissions are enforced server-side.
           </p>
 
-          <div className="mt-6 space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              One-Click Synthetic Role Switcher
-            </p>
-            {DEMO_ACCOUNTS.map((acct) => (
-              <button
-                key={acct.email}
-                type="button"
-                disabled={busy}
-                onClick={() => quickLogin(acct.email)}
-                className="flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2.5 text-left text-xs transition hover:border-indigo-400 hover:bg-slate-800"
-              >
-                <div>
-                  <p className="font-semibold text-white">{acct.role}</p>
-                  <p className="text-slate-400">{acct.name}</p>
-                </div>
-                <span className="rounded-md bg-indigo-500/20 px-2 py-0.5 font-mono text-[10px] text-indigo-200">
-                  Demo
-                </span>
-              </button>
-            ))}
-          </div>
+          {ENABLE_DEMO_SWITCHER ? (
+            <div className="mt-6 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                One-Click Synthetic Role Switcher (Local/Test)
+              </p>
+              {DEMO_ACCOUNTS.map((acct) => (
+                <button
+                  key={acct.email}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => quickLogin(acct.email)}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2.5 text-left text-xs transition hover:border-indigo-400 hover:bg-slate-800"
+                >
+                  <div>
+                    <p className="font-semibold text-white">{acct.role}</p>
+                    <p className="text-slate-400">{acct.name}</p>
+                  </div>
+                  <span className="rounded-md bg-indigo-500/20 px-2 py-0.5 font-mono text-[10px] text-indigo-200">
+                    Demo
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-xl border border-slate-700 bg-slate-800/60 p-4 text-xs text-slate-300">
+              <p className="font-semibold text-white">Protected Production Environment</p>
+              <p className="mt-1">
+                One-click privileged role switching is disabled in public deployments. Sign in with
+                authorized credentials or register a Learner account.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="p-8 md:col-span-7">

@@ -952,7 +952,10 @@ async function main() {
     },
   });
 
-  const demoPasswordHash = await bcrypt.hash('EduSphere!2026', 10);
+  const demoPassword = process.env.SEED_DEMO_PASSWORD || 'EduSphere!2026';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || demoPassword;
+  const demoPasswordHash = await bcrypt.hash(demoPassword, 10);
+  const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
 
   const usersSpec = [
     { email: 'learner@edusphere.dev', fullName: 'Aarav Mehta', role: Role.LEARNER, orgId: orion.id },
@@ -973,7 +976,7 @@ async function main() {
       update: { fullName: spec.fullName },
       create: {
         email: spec.email,
-        passwordHash: demoPasswordHash,
+        passwordHash: spec.role === Role.ADMIN || spec.role === Role.ASSESSOR || spec.role === Role.COURSE_AUTHOR || spec.role === Role.INSTRUCTOR ? adminPasswordHash : demoPasswordHash,
         fullName: spec.fullName,
         bio: `Synthetic ${spec.role} profile for EduSphere assessment verification.`,
       },
