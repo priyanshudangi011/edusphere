@@ -1,0 +1,128 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: edusphere-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-edusphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edusphere_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-edusphere}
+    volumes:
+      - edusphere_pgdata:/var/lib/postgresql/data
+    networks:
+      - edusphere_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-edusphere} -d ${POSTGRES_DB:-edusphere}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: edusphere-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - edusphere_redisdata:/data
+    networks:
+      - edusphere_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  learning-ai:
+    build:
+      context: ./services/learning-ai
+    container_name: edusphere-learning-ai
+    restart: unless-stopped
+    environment:
+      SERVICE_TO_SERVICE_SECRET: ${SERVICE_TO_SERVICE_SECRET:-dev-only-s2s-hmac-secret-change-me}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    networks:
+      - edusphere_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: edusphere-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      learning-ai:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-edusphere}:${POSTGRES_PASSWORD:-edusphere_dev_password}@postgres:5432/${POSTGRES_DB:-edusphere}?schema=public
+      REDIS_URL: redis://redis:6379
+      LEARNING_AI_URL: http://learning-ai:8000
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-replace-with-min-32-char-access-secret-for-dev-only}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-replace-with-min-32-char-refresh-secret-for-dev-only}
+      SERVICE_TO_SERVICE_SECRET: ${SERVICE_TO_SERVICE_SECRET:-dev-only-s2s-hmac-secret-change-me}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-dev-only-sandbox-webhook-secret}
+    ports:
+      - "4000:4000"
+    volumes:
+      - edusphere_storage:/app/storage/local-objects
+    networks:
+      - edusphere_internal
+      - edusphere_public
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: edusphere-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-edusphere}:${POSTGRES_PASSWORD:-edusphere_dev_password}@postgres:5432/${POSTGRES_DB:-edusphere}?schema=public
+      REDIS_URL: redis://redis:6379
+    command: ["node", "apps/api/dist/worker.js"]
+    networks:
+      - edusphere_internal
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    container_name: edusphere-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    networks:
+      - edusphere_public
+
+volumes:
+  edusphere_pgdata:
+  edusphere_redisdata:
+  edusphere_storage:
+
+networks:
+  edusphere_internal:
+    internal: false
+  edusphere_public:

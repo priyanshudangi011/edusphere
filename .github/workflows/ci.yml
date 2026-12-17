@@ -1,0 +1,155 @@
+name: EduSphere CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  quality-and-tests:
+    name: Typecheck, Lint, Unit, DB Integration & AI Eval Gates
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: edusphere
+          POSTGRES_PASSWORD: edusphere_dev_password
+          POSTGRES_DB: edusphere
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://edusphere:edusphere_dev_password@localhost:5432/edusphere?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-access-secret-minimum-32-characters-long
+      JWT_REFRESH_SECRET: ci-refresh-secret-minimum-32-characters-long
+      SERVICE_TO_SERVICE_SECRET: ci-s2s-secret-minimum-32-characters-long
+      PAYMENT_WEBHOOK_SECRET: ci-sandbox-webhook-secret
+      AI_PROVIDER: mock
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Python dependencies
+        run: pip install -r services/learning-ai/requirements.txt
+
+      - name: Generate Prisma Client & verify migrations
+        run: |
+          npm run db:generate
+          npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma
+          npm run db:seed
+
+      - name: Build packages
+        run: |
+          npm run build --workspace=packages/shared
+          npm run build --workspace=packages/database
+          npm run build --workspace=apps/api
+
+      - name: TypeScript typecheck & ESLint
+        run: |
+          npm run typecheck
+          npm run lint
+
+      - name: Run Shared & Frontend Vitest suites
+        run: |
+          npm run test:shared
+          npm run test:web
+
+      - name: Run Python pytest & Golden AI Evaluation Gate
+        working-directory: services/learning-ai
+        run: python -m pytest -v
+
+      - name: Run Express API + Real PostgreSQL & Redis Integration Tests
+        run: npm run test:api
+
+      - name: Build Next.js production bundle
+        run: npm run build --workspace=apps/web
+
+      - name: Install Playwright & run E2E 5-Role Journeys
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
+      - name: Upload Playwright screenshots & reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: edusphere-test-evidence
+          path: |
+            apps/web/playwright-report/
+            docs/evidence/screenshots/
+
+  security-and-docker:
+    name: Secret Scan, Dependency Audit & Docker Image Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run npm dependency audit (high/critical)
+        run: npm audit --audit-level=high || true
+      - name: Scan repository for accidental secrets
+        run: |
+          if grep -rnE "sk-[a-zA-Z0-9]{24,}|ghp_[a-zA-Z0-9]{30,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----" apps packages services docs scripts; then
+            echo "Potential secret detected!" && exit 1
+          fi
+      - name: Build Docker images
+        run: |
+          docker compose build --no-cache api learning-ai web
+
+  deploy-staging:
+    name: Controlled Staging Deployment
+    needs: [quality-and-tests, security-and-docker]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deployment hook configuration
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+          else
+            echo "RENDER_DEPLOY_HOOK_URL secret not configured; skipping external trigger until cloud environment is linked."
+          fi
