@@ -41,3 +41,8 @@ storage/local-objects/*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Isolated Local Postgres & Backups
+.pgdata/
+backups/
+
