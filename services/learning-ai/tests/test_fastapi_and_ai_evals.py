@@ -13,7 +13,8 @@ from edusphere_ai.rag_eval import run_golden_eval
 
 
 @pytest.mark.anyio
-async def test_fastapi_health_analytics_and_ai_mock():
+async def test_fastapi_health_analytics_and_ai_mock(monkeypatch):
+    monkeypatch.delenv("SERVICE_TO_SERVICE_SECRET", raising=False)
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         h = await client.get("/health")
