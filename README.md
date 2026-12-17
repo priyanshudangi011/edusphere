@@ -1,12 +1,22 @@
 # EduSphere — Enterprise Learning Management System (Project 05)
 
 **Owner:** Priyanshu Dangi (`priyanshudangi011`)  
+**GitHub Repository:** https://github.com/priyanshudangi011/edusphere  
+**Hosted CI Run:** https://github.com/priyanshudangi011/edusphere/actions/runs/50157907353  
 **Stack:** Next.js 15 (App Router, React 19, Tailwind CSS, TanStack Query) • Express.js (TypeScript) • PostgreSQL + Prisma ORM • Redis + BullMQ • Python 3.11 + FastAPI + Pydantic + pytest
 
-## Quick Start (Windows Local Development)
+## Quick Start (Docker Compose — Complete Stack)
+```powershell
+docker compose up --build -d
+```
+Services started on isolated internal networks with non-root users and health checks:
+- Web Frontend: `http://localhost:3000`
+- Express API + Swagger Docs: `http://localhost:4000/api/v1/health` & `http://localhost:4000/api/v1/docs`
+- Private Services (`edusphere_internal` only): PostgreSQL 16, Redis 7, FastAPI `learning-ai`, BullMQ `worker`
 
-1. Copy `.env.example` to `.env` (already preconfigured for local isolated port `5433`).
-2. Start PostgreSQL and Redis (either via `docker compose -f docker-compose.dev.yml up -d` or local PostgreSQL 18 on port `5433`).
+## Local Windows Development (Native Hot Reload)
+1. Copy `.env.example` to `.env`.
+2. Start PostgreSQL & Redis (`docker compose -f docker-compose.dev.yml up -d` or local PostgreSQL 18 on port `5433`).
 3. Apply migrations & seed 21 courses across 2 tenants:
    ```powershell
    npm install
@@ -20,7 +30,7 @@
    - BullMQ / Outbox Worker: `npm run dev:worker`
    - Next.js Web (`:3000`): `npm run dev:web`
 
-## Synthetic Demo Accounts (`EduSphere!2026`)
+## Synthetic Demo Accounts (Local / Test Only — Password: `EduSphere!2026`)
 | Role | Email | Capabilities |
 | --- | --- | --- |
 | Learner | `learner@edusphere.dev` | Catalog, enrollment, sequential lessons, timed quizzes, submissions, certificates, AI drawer |
@@ -38,5 +48,6 @@
 - [Test Results](docs/TEST_RESULTS.md)
 - [Incident Reports](docs/INCIDENT_REPORTS.md)
 - [Backup & Restore](docs/BACKUP_RESTORE.md)
-- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Deployment Guide](docs/DEPLOYMENT.md) & [Render Blueprint](render.yaml)
+- [Docker Runtime Evidence](docs/evidence/docker_runtime.txt)
 - [Submission PDF](docs/EduSphere_Submission_Priyanshu_Dangi.pdf)

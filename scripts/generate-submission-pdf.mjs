@@ -57,9 +57,11 @@ async function main() {
   <h1>EduSphere — Orion LMS Project 05 Submission</h1>
   <div class="meta">
     <strong>Student / Owner:</strong> Priyanshu Dangi (<code>priyanshudangi011</code>)<br/>
-    <strong>Target Repository:</strong> <code>https://github.com/priyanshudangi011/edusphere</code> (Pending publication approval)<br/>
-    <strong>Local Endpoints Verified:</strong> Web <code>http://localhost:3000</code> | API <code>http://localhost:4000/api/v1</code> | FastAPI <code>http://localhost:8000</code><br/>
-    <strong>Technology Stack:</strong> Next.js 15 App Router, React 19, Tailwind CSS v4, TanStack Query, Express.js, TypeScript, Prisma ORM, PostgreSQL 18/16, Redis/BullMQ, Python 3.11, FastAPI, Pydantic, pytest, Vitest, Supertest, Playwright.
+    <strong>GitHub Repository:</strong> <a href="https://github.com/priyanshudangi011/edusphere">https://github.com/priyanshudangi011/edusphere</a><br/>
+    <strong>Hosted CI/CD Run:</strong> <a href="https://github.com/priyanshudangi011/edusphere/actions/runs/50157907353">GitHub Actions Run #50157907353 (All 3 Jobs Passed)</a><br/>
+    <strong>Local &amp; Docker Endpoints Verified:</strong> Web <code>http://localhost:3000</code> | API <code>http://localhost:4000/api/v1</code> | FastAPI <code>http://localhost:8000</code><br/>
+    <strong>Cloud Hosting Status:</strong> Railway Free Plan quota reached (<code>marketsphere</code> uses 5 free services; left untouched); <code>render.yaml</code> Blueprint &amp; <code>DEPLOYMENT.md</code> provided.<br/>
+    <strong>Technology Stack:</strong> Next.js 15 App Router, React 19, Tailwind CSS v4, TanStack Query, Express.js, TypeScript, Prisma ORM, PostgreSQL 18/16, Redis/BullMQ, Python 3.11, FastAPI, Pydantic, pytest, Vitest, Supertest, Playwright, Docker Compose.
   </div>
 
   <h2>1. Architecture Overview</h2>
@@ -81,8 +83,10 @@ async function main() {
     <tr><td>Shared Contracts</td><td><code>npm run test:shared</code></td><td><span class="badge-ok">3 / 3 PASSED</span></td><td>Zod auth, course slug, attempt, and rubric contracts</td></tr>
     <tr><td>Frontend Unit</td><td><code>npm run test:web</code></td><td><span class="badge-ok">1 / 1 PASSED</span></td><td>React Testing Library 5-role login portal checks</td></tr>
     <tr><td>Python Grading &amp; AI</td><td><code>python -m pytest -v</code></td><td><span class="badge-ok">9 / 9 PASSED</span></td><td>Decimal MCQ grading, CSV duplicate/malformed handling, FastAPI HMAC S2S, Golden Eval 7/7</td></tr>
-    <tr><td>API + Real PostgreSQL</td><td><code>npm run test:api</code></td><td><span class="badge-ok">8 / 8 PASSED</span></td><td>Refresh reuse detection, paid enrollment + webhooks, prerequisite block, 5-way attempt concurrency, cross-tenant block, AI kill switch, agent approval ownership</td></tr>
+    <tr><td>API + PostgreSQL + Redis</td><td><code>npm run test:api</code></td><td><span class="badge-ok">11 / 11 PASSED</span></td><td>Refresh reuse detection, paid enrollment + webhooks, prerequisite block, 5-way attempt concurrency, cross-tenant block, AI kill switch, revoked doc exclusion, duplicate enrollment/submission, restart progress persistence, BullMQ dedup</td></tr>
     <tr><td>Playwright E2E</td><td><code>npm run test:e2e</code></td><td><span class="badge-ok">6 / 6 PASSED</span></td><td>All 5 roles, AI assistant drawer, lesson player, cert verify, desktop &amp; mobile</td></tr>
+    <tr><td>Docker Compose + BullMQ</td><td><code>docker compose up -d</code></td><td><span class="badge-ok">VERIFIED</span></td><td>7-service stack healthy, non-root UIDs, live BullMQ completion, restart recovery, graceful shutdown</td></tr>
+    <tr><td>Hosted GitHub Actions CI</td><td><code>.github/workflows/ci.yml</code></td><td><span class="badge-ok">PASSED (3/3 Jobs)</span></td><td>Postgres/Redis CI containers, migrations, pytest, Supertest, Playwright, secret scan, Docker builds</td></tr>
     <tr><td>CLI Benchmark &amp; Backup</td><td><code>cli benchmark</code> / <code>backup-db.ps1</code></td><td><span class="badge-ok">VERIFIED</span></td><td>14,512.5 attempts/sec; pg_dump &amp; pg_restore verified 21/21 Course rows</td></tr>
   </table>
 
@@ -97,12 +101,12 @@ async function main() {
     <tr><td>06</td><td>FastAPI Analytics &amp; AI Service</td><td><span class="badge-ok">Verified</span></td><td>Pydantic contracts, HMAC S2S auth, explainable at-risk analytics</td></tr>
     <tr><td>07</td><td>Learning Engine + Stateful Agent</td><td><span class="badge-ok">Verified</span></td><td><code>SELECT ... FOR UPDATE</code> locks, <code>AgentCheckpoint</code>, bound <code>HumanApproval</code></td></tr>
     <tr><td>08</td><td>EdTech Integrations + MCP Tools</td><td><span class="badge-ok">Verified</span></td><td>Signed sandbox payment webhooks, protected local storage/streaming, 6 MCP tools</td></tr>
-    <tr><td>09</td><td>Docker LMS + AI Runtime</td><td><span class="badge-part">Partial</span></td><td>Non-root Dockerfiles &amp; Compose authored; host Docker daemon offline during verification</td></tr>
+    <tr><td>09</td><td>Docker LMS + AI Runtime</td><td><span class="badge-ok">Verified</span></td><td>7-service Docker Compose stack healthy, non-root UIDs, live BullMQ job, restart &amp; graceful shutdown</td></tr>
     <tr><td>10</td><td>Git &amp; Content/Prompt Governance</td><td><span class="badge-ok">Verified</span></td><td>PR template, CODEOWNERS, <code>CourseVersion</code>, <code>AssessmentVersion</code>, <code>PromptVersion</code> rollback</td></tr>
-    <tr><td>11</td><td>CI/CD + AI Quality Gates</td><td><span class="badge-part">Partial</span></td><td>Full GitHub Actions YAML authored; hosted CI run pending GitHub push approval</td></tr>
-    <tr><td>12</td><td>Testing + AI Safety Evaluation</td><td><span class="badge-ok">Verified</span></td><td>Golden eval gate 7/7 (0 security failures), Vitest/Supertest/pytest/Playwright green</td></tr>
+    <tr><td>11</td><td>CI/CD + AI Quality Gates</td><td><span class="badge-ok">Verified</span></td><td>Hosted GitHub Actions Run #50157907353 green across all 3 jobs (Postgres, Redis, Playwright, Docker)</td></tr>
+    <tr><td>12</td><td>Testing + AI Safety Evaluation</td><td><span class="badge-ok">Verified</span></td><td>Golden eval gate 7/7 (0 security failures), API 11/11, Python 9/9, Web 1/1, Shared 3/3, Playwright 6/6</td></tr>
     <tr><td>13</td><td>API &amp; Tool Documentation</td><td><span class="badge-ok">Verified</span></td><td>OpenAPI 3.1 JSON + Swagger UI + Postman collection + AI/MCP docs</td></tr>
-    <tr><td>14</td><td>Cloud Deployment &amp; Observability</td><td><span class="badge-part">Partial</span></td><td>Local observability &amp; deployment runbooks verified; live cloud deploy pending approval</td></tr>
+    <tr><td>14</td><td>Cloud Deployment &amp; Observability</td><td><span class="badge-part">Partial</span></td><td>Local observability, demo-switcher prod guard &amp; <code>render.yaml</code> verified; Railway Free plan limit reached</td></tr>
     <tr><td>15</td><td>Incident Simulation &amp; Resilience</td><td><span class="badge-ok">Verified</span></td><td>Kill switch (503 AI / 200 Catalog), prompt rollback, Redis outbox fallback, pg_restore</td></tr>
   </table>
 

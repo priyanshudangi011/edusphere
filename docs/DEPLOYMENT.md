@@ -1,21 +1,21 @@
 # EduSphere Deployment & Observability Guide
 
-## 1. Isolated Cloud Deployment Blueprint (Render / Railway)
-- **Web (`apps/web`)**: Next.js 15 server (`npm run build --workspace=apps/web` / `npm run start --workspace=apps/web`), public HTTPS origin.
-- **API (`apps/api`)**: Express REST service (`npm run build --workspace=apps/api` / `node apps/api/dist/server.js`), CORS restricted to public frontend origin.
-- **Worker (`apps/api/dist/worker.js`)**: BullMQ + PostgreSQL Outbox worker; if hosting free-tier limits restrict a separate worker dyno, Express persists all events to PostgreSQL `OutboxEvent`, and a single scheduled/in-process leader poller drains `OutboxEvent` safely with `SELECT ... FOR UPDATE SKIP LOCKED`.
-- **FastAPI (`services/learning-ai`)**: Private internal service (`uvicorn edusphere_ai.main:app`), authenticated via `SERVICE_TO_SERVICE_SECRET` HMAC headers.
-- **PostgreSQL & Redis**: Private internal network only — never bound to public internet.
+## 1. Cloud Hosting Inspection & Blocker Record
+- **Railway Inspection (`priyanshudangi011@gmail.com`):** Account workspace `priyanshudangi011's Projects` (`e1953053-6689-4218-9366-f02b6a451a21`) already hosts `marketsphere` with 5 active services (`Postgres`, `Redis`, `ai-recommender`, `web`, `api`), which were left completely untouched. Attempting to provision isolated EduSphere services (`edusphere`, ID `c88c4af8-c2f2-47b7-8a30-3a1f1f79152d`) returned: `Free plan resource provision limit exceeded. Please upgrade to provision more resources!`
+- **Render Inspection:** No local Render CLI/credentials exist. A complete free-tier `render.yaml` Blueprint is included at the repository root for zero-friction deployment once a Render account is linked.
+- **No Unapproved Charges:** Consistent with project rules, no paid hosting upgrades were triggered without approval.
 
-## 2. Render Blueprint (`render.yaml` compatible)
-Environment variables required:
-- `DATABASE_URL` (private Postgres connection string)
-- `REDIS_URL` (private Redis connection string)
-- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `SERVICE_TO_SERVICE_SECRET`, `PAYMENT_WEBHOOK_SECRET`
-- `CORS_ORIGINS`, `NEXT_PUBLIC_API_URL`, `LEARNING_AI_URL`
-- `AI_PROVIDER=mock` (or `openai` with `OPENAI_API_KEY`)
+## 2. Production Security & Worker Hardening
+- **Privileged Account Protection:** `apps/web/src/app/login/page.tsx` disables the 1-click synthetic role switcher when `NODE_ENV === 'production'` unless `NEXT_PUBLIC_ENABLE_DEMO_SWITCHER=true` is explicitly set. `packages/database/src/seed.ts` accepts `SEED_ADMIN_PASSWORD` for privileged accounts.
+- **Distributed Single-Leader Outbox Alternative:** When hosting free-tier limits restrict a separate `worker` service, setting `ENABLE_EMBEDDED_OUTBOX_POLLER=true` on `apps/api` activates a PostgreSQL advisory-lock (`pg_try_advisory_lock(88442211)`) leader poller inside `apps/api/src/server.ts`.
 
-## 3. Observability & Alert Thresholds
+## 3. Deployment Architecture (`render.yaml` / Railway)
+- **Web (`apps/web`)**: Next.js 15 server (`apps/web/Dockerfile`), public HTTPS origin, `NEXT_PUBLIC_ENABLE_DEMO_SWITCHER=false`.
+- **API (`apps/api`)**: Express REST service (`apps/api/Dockerfile`), runs `prisma migrate deploy` + idempotent seed on boot via `apps/api/start-prod.sh`.
+- **FastAPI (`services/learning-ai`)**: Internal/authenticated service (`services/learning-ai/Dockerfile`) guarded by `SERVICE_TO_SERVICE_SECRET` HMAC headers.
+- **PostgreSQL & Redis**: Private internal network only — never bound publicly.
+
+## 4. Observability & Alert Thresholds
 - Structured JSON logs with correlation `X-Request-Id` and automatic redaction of tokens/passwords/answer keys.
 - Health & Readiness: `GET /api/v1/health` (checks PostgreSQL + Redis), `GET /health` & `GET /ready` on FastAPI.
 - AI Metrics tracked in PostgreSQL `AiUsageRecord`: total requests, average latency ms, fallback count, estimated cost USD.

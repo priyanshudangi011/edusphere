@@ -2,7 +2,9 @@
 
 - **Owner:** Priyanshu Dangi (`priyanshudangi011`)
 - **Project Directory:** `C:\Users\priyanshu\.gemini\antigravity\scratch\EduSphere`
-- **Status:** Core Implementation, Verification, Backup/Restore & Submission Docs Complete (Pending User Approval for External GitHub Push & Cloud Hosting)
+- **GitHub Repository:** https://github.com/priyanshudangi011/edusphere
+- **Hosted CI Run:** https://github.com/priyanshudangi011/edusphere/actions/runs/50157907353
+- **Status:** 14/15 Assessments Verified; Assessment 14 Partial (Railway Free Plan Quota Blocker Documented)
 
 ## Milestones
 - [x] Step 1: Workspace isolation check & monorepo directory creation
@@ -11,9 +13,10 @@
 - [x] Step 4: Seed 21 synthetic courses across 2 tenants, 5 roles, rubrics, assessments & AI knowledge chunks
 - [x] Step 5: Express API, JWT/refresh rotation, RBAC, tenant isolation & transactional learning engine
 - [x] Step 6: Python grading CLI & FastAPI analytics/RAG/agentic service (`services/learning-ai`)
-- [x] Step 7: Redis/BullMQ workers, PostgreSQL Outbox fallback & EdTech sandbox integrations
-- [x] Step 8: Premium Next.js frontend for all 5 roles + docked AI assistant drawer
-- [x] Step 9: Comprehensive automated tests (Vitest, Supertest, pytest, Playwright) & desktop/mobile screenshots
-- [x] Step 10: Incident simulation drills, `pg_dump`/`pg_restore` verification & Dockerfiles/CI pipeline
-- [x] Step 11: Final traceability report, OpenAPI/Postman & submission PDF (`docs/EduSphere_Submission_Priyanshu_Dangi.pdf`)
-- [ ] Step 12: External GitHub repository creation/push & live cloud deployment (requires user approval/auth)
+- [x] Step 7: Redis/BullMQ workers, PostgreSQL Outbox advisory-lock fallback & EdTech sandbox integrations
+- [x] Step 8: Premium Next.js frontend for all 5 roles + docked AI assistant drawer (0 ESLint warnings)
+- [x] Step 9: Comprehensive automated tests (11 API Postgres/Redis, 9 pytest, 6 Playwright E2E, 3 Shared, 1 Web RTL) & desktop/mobile screenshots
+- [x] Step 10: Docker Compose 7-service stack, BullMQ queue execution, restart recovery, graceful shutdown, incident drills & `pg_dump`/`pg_restore`
+- [x] Step 11: Public GitHub repository `priyanshudangi011/edusphere` created & hosted GitHub Actions CI passed (all 3 jobs green)
+- [!] Step 12: Cloud deployment inspected — Railway Free plan resource limit reached due to existing `marketsphere` project; `render.yaml` Blueprint & `DEPLOYMENT.md` documented cleanly without incurring paid charges
+- [x] Step 13: Final regression, traceability report, OpenAPI/Postman & submission PDF (`docs/EduSphere_Submission_Priyanshu_Dangi.pdf`)
