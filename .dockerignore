@@ -1,0 +1,12 @@
+node_modules/
+.git/
+.pgdata/
+backups/
+.next/
+dist/
+playwright-report/
+test-results/
+storage/local-objects/*
+!storage/local-objects/.gitkeep
+*.log
+.env

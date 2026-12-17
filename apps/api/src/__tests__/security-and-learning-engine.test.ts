@@ -402,4 +402,90 @@ describe('EduSphere Real PostgreSQL Security & Learning Engine Integration', () 
     // Clean up temporary CI test course so catalog remains clean
     await prisma.course.delete({ where: { id: created.body.data.id } });
   });
+
+  it('prevents duplicate enrollments, ensures idempotent submissions, and persists progress across API restarts', async () => {
+    const course = await prisma.course.findFirst({
+      where: { slug: 'modern-web-architecture-html-css' },
+      include: {
+        topics: { orderBy: { sortOrder: 'asc' }, include: { lessons: { orderBy: { sortOrder: 'asc' } } } },
+        courseAssignments: true,
+      },
+    });
+    expect(course).toBeTruthy();
+
+    // Duplicate enrollment must return 409 ALREADY_ENROLLED
+    const dupEnroll = await request(app)
+      .post(`/api/v1/learning/courses/${course!.id}/enroll`)
+      .set('Authorization', `Bearer ${learnerToken}`);
+    expect(dupEnroll.status).toBe(409);
+    expect(dupEnroll.body.error.code).toBe('ALREADY_ENROLLED');
+
+    // Duplicate assignment submission with same idempotencyKey creates exactly 1 row
+    const assignmentId = course!.courseAssignments[0].id;
+    const idemKey = `dup-sub-${Date.now()}`;
+    const subA = await request(app)
+      .post(`/api/v1/learning/assignments/${assignmentId}/submit`)
+      .set('Authorization', `Bearer ${learnerToken}`)
+      .send({ textContent: 'Idempotent submission payload check.', idempotencyKey: idemKey });
+    const subB = await request(app)
+      .post(`/api/v1/learning/assignments/${assignmentId}/submit`)
+      .set('Authorization', `Bearer ${learnerToken}`)
+      .send({ textContent: 'Idempotent submission payload check.', idempotencyKey: idemKey });
+    expect(subA.status).toBe(201);
+    expect(subB.status).toBe(200);
+    expect(subA.body.data.id).toBe(subB.body.data.id);
+    await prisma.assignmentSubmission.delete({ where: { id: subA.body.data.id } });
+
+    // Progress persists across a fresh Express app instance ("restart")
+    const freshApp = createApp();
+    const dashAfterRestart = await request(freshApp)
+      .get('/api/v1/learning/dashboard')
+      .set('Authorization', `Bearer ${learnerToken}`);
+    expect(dashAfterRestart.status).toBe(200);
+    const completedEnrollment = dashAfterRestart.body.data.enrollments.find(
+      (e: any) => e.courseId === course!.id
+    );
+    expect(completedEnrollment.progressPercent).toBe(100);
+  });
+
+  it('excludes revoked AI documents from RAG retrieval and persists agent checkpoints in PostgreSQL', async () => {
+    const orion = await prisma.organization.findUnique({ where: { slug: 'orion-academy' } });
+    const uniquePhrase = `zxqrevokedtoken${Date.now()}`;
+    const doc = await prisma.aiDocument.create({
+      data: {
+        organizationId: orion!.id,
+        sourceType: 'POLICY_DOC',
+        sourceRef: `test-revoked-${Date.now()}`,
+        title: 'Revoked Secret Policy',
+        contentHash: 'abc123',
+        allowedRoles: ['LEARNER'],
+        status: 'REVOKED',
+        version: 1,
+        chunks: {
+          create: {
+            chunkIndex: 0,
+            chunkText: `Confidential revoked phrase: ${uniquePhrase}`,
+            tokenCount: 10,
+            embeddingVector: new Array(64).fill(0.1),
+          },
+        },
+      },
+    });
+
+    const chatRes = await request(app)
+      .post('/api/v1/ai/chat')
+      .set('Authorization', `Bearer ${learnerToken}`)
+      .send({ message: uniquePhrase });
+    expect(chatRes.status).toBe(200);
+    expect(JSON.stringify(chatRes.body.data.citations)).not.toContain(doc.id);
+
+    // Verify AgentCheckpoint rows persist in PostgreSQL
+    const checkpoints = await prisma.agentCheckpoint.findMany({
+      where: { organizationId: orion!.id },
+      take: 5,
+    });
+    expect(checkpoints.length).toBeGreaterThan(0);
+
+    await prisma.aiDocument.delete({ where: { id: doc.id } });
+  });
 });

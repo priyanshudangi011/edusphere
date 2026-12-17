@@ -13,7 +13,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY packages/shared ./packages/shared
 COPY packages/database ./packages/database
 COPY apps/api ./apps/api
-COPY tsconfig.base.json ./
+COPY package.json tsconfig.base.json ./
 RUN npm run db:generate --workspace=packages/database && \
     npm run build --workspace=packages/shared && \
     npm run build --workspace=packages/database && \
@@ -23,6 +23,7 @@ FROM base AS runner
 ENV NODE_ENV=production
 RUN addgroup -S edusphere && adduser -S edusphere -G edusphere
 WORKDIR /app
+COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages/shared ./packages/shared
 COPY --from=builder /app/packages/database ./packages/database

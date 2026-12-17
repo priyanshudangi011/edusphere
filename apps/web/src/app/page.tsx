@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
@@ -250,10 +251,12 @@ export default function HomePage() {
                   className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
-                    <img
+                    <Image
                       src={coverSrc}
                       alt={course.title}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover transition duration-300 group-hover:scale-[1.02]"
                     />
                     <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
                       {course.priceCents === 0 ? 'Free' : `$${(course.priceCents / 100).toFixed(0)} Sandbox`}

@@ -62,7 +62,13 @@ export async function enqueueOutboxEvent(
     await qMap[targetQueue].add(
       eventType,
       { outboxId: outbox.id, eventType, aggregateType, aggregateId, payload: payloadJson },
-      { attempts: 3, backoff: { type: 'exponential', delay: 1000 }, removeOnComplete: 100, removeOnFail: 200 }
+      {
+        jobId: outbox.id,
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 1000 },
+        removeOnComplete: 100,
+        removeOnFail: 200,
+      }
     );
   } catch (err) {
     logger.warn('Failed to enqueue to BullMQ; preserved in PostgreSQL outbox', {

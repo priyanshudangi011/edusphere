@@ -97,12 +97,26 @@ jobs:
       - name: Run Express API + Real PostgreSQL & Redis Integration Tests
         run: npm run test:api
 
+      - name: Re-verify idempotent seed before E2E
+        run: npm run db:seed
+
       - name: Build Next.js production bundle
         run: npm run build --workspace=apps/web
 
       - name: Install Playwright & run E2E 5-Role Journeys
         run: |
           npx playwright install --with-deps chromium
+          (cd services/learning-ai && uvicorn edusphere_ai.main:app --host 127.0.0.1 --port 8000 &)
+          (node apps/api/dist/server.js &)
+          (node apps/api/dist/worker.js &)
+          (npm run start --workspace=apps/web &)
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null && curl -fsS http://127.0.0.1:4000/api/v1/health >/dev/null && curl -fsS http://127.0.0.1:3000/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          node scripts/smoke-test.mjs
           npm run test:e2e
 
       - name: Upload Playwright screenshots & reports

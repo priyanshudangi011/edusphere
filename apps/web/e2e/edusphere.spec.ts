@@ -40,6 +40,7 @@ test.describe('EduSphere 5-Role End-to-End Journeys', () => {
     await page.getByRole('link', { name: /Continue Lesson|Review & Certificate/i }).first().click();
     await page.waitForURL('**/learn/**');
     await expect(page.getByText('Curriculum Outline')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Mark Complete/i })).toBeVisible({ timeout: 10000 });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '05_lesson_player.png') });
 
     // Public Certificate Verification

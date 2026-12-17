@@ -32,6 +32,21 @@ services:
       timeout: 3s
       retries: 10
 
+  db-init:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: edusphere-db-init
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-edusphere}:${POSTGRES_PASSWORD:-edusphere_dev_password}@postgres:5432/${POSTGRES_DB:-edusphere}?schema=public
+    command: ["sh", "-c", "npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma && npm run db:seed --workspace=packages/database"]
+    networks:
+      - edusphere_internal
+
   learning-ai:
     build:
       context: ./services/learning-ai
@@ -57,8 +72,8 @@ services:
     container_name: edusphere-api
     restart: unless-stopped
     depends_on:
-      postgres:
-        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       learning-ai:
@@ -89,8 +104,8 @@ services:
     container_name: edusphere-worker
     restart: unless-stopped
     depends_on:
-      postgres:
-        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     environment:
@@ -111,7 +126,7 @@ services:
     restart: unless-stopped
     depends_on:
       api:
-        condition: service_started
+        condition: service_healthy
     ports:
       - "3000:3000"
     networks:
@@ -124,5 +139,10 @@ volumes:
 
 networks:
   edusphere_internal:
-    internal: false
+    ipam:
+      config:
+        - subnet: 10.88.10.0/24
   edusphere_public:
+    ipam:
+      config:
+        - subnet: 10.88.20.0/24
