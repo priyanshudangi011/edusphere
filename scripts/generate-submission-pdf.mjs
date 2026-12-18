@@ -58,9 +58,11 @@ async function main() {
   <div class="meta">
     <strong>Student / Owner:</strong> Priyanshu Dangi (<code>priyanshudangi011</code>)<br/>
     <strong>GitHub Repository:</strong> <a href="https://github.com/priyanshudangi011/edusphere">https://github.com/priyanshudangi011/edusphere</a><br/>
-    <strong>Hosted CI/CD Run:</strong> <a href="https://github.com/priyanshudangi011/edusphere/actions/runs/50157907353">GitHub Actions Run #50157907353 (All 3 Jobs Passed)</a><br/>
-    <strong>Local &amp; Docker Endpoints Verified:</strong> Web <code>http://localhost:3000</code> | API <code>http://localhost:4000/api/v1</code> | FastAPI <code>http://localhost:8000</code><br/>
-    <strong>Cloud Hosting Status:</strong> Railway Free Plan quota reached (<code>marketsphere</code> uses 5 free services; left untouched); <code>render.yaml</code> Blueprint &amp; <code>DEPLOYMENT.md</code> provided.<br/>
+    <strong>Hosted CI/CD Run:</strong> <a href="https://github.com/priyanshudangi011/edusphere/actions/runs/50166896121">GitHub Actions Run #50166896121 (All 3 Jobs Passed)</a><br/>
+    <strong>Live Website URL:</strong> <a href="https://edusphere-web-x409.onrender.com">https://edusphere-web-x409.onrender.com</a><br/>
+    <strong>Live Express API URL:</strong> <a href="https://edusphere-api-x409.onrender.com/api/v1">https://edusphere-api-x409.onrender.com/api/v1</a><br/>
+    <strong>Live FastAPI URL:</strong> <a href="https://edusphere-learning-ai-x409.onrender.com">https://edusphere-learning-ai-x409.onrender.com</a><br/>
+    <strong>Cloud Data Layer:</strong> Isolated Neon Free PostgreSQL (SSL) + Upstash Free TLS Redis (<code>rediss://</code>, BullMQ verified)<br/>
     <strong>Technology Stack:</strong> Next.js 15 App Router, React 19, Tailwind CSS v4, TanStack Query, Express.js, TypeScript, Prisma ORM, PostgreSQL 18/16, Redis/BullMQ, Python 3.11, FastAPI, Pydantic, pytest, Vitest, Supertest, Playwright, Docker Compose.
   </div>
 
@@ -87,6 +89,7 @@ async function main() {
     <tr><td>Playwright E2E</td><td><code>npm run test:e2e</code></td><td><span class="badge-ok">6 / 6 PASSED</span></td><td>All 5 roles, AI assistant drawer, lesson player, cert verify, desktop &amp; mobile</td></tr>
     <tr><td>Docker Compose + BullMQ</td><td><code>docker compose up -d</code></td><td><span class="badge-ok">VERIFIED</span></td><td>7-service stack healthy, non-root UIDs, live BullMQ completion, restart recovery, graceful shutdown</td></tr>
     <tr><td>Hosted GitHub Actions CI</td><td><code>.github/workflows/ci.yml</code></td><td><span class="badge-ok">PASSED (3/3 Jobs)</span></td><td>Postgres/Redis CI containers, migrations, pytest, Supertest, Playwright, secret scan, Docker builds</td></tr>
+    <tr><td>Live Render + Neon + Upstash</td><td>Live HTTPS Verification</td><td><span class="badge-ok">13 / 13 PASSED</span></td><td>Live Web/API/FastAPI, Neon PG + Upstash BullMQ, 5 roles, AI RAG, prod demo guard, live Playwright (0 console errors)</td></tr>
     <tr><td>CLI Benchmark &amp; Backup</td><td><code>cli benchmark</code> / <code>backup-db.ps1</code></td><td><span class="badge-ok">VERIFIED</span></td><td>14,512.5 attempts/sec; pg_dump &amp; pg_restore verified 21/21 Course rows</td></tr>
   </table>
 
@@ -103,10 +106,10 @@ async function main() {
     <tr><td>08</td><td>EdTech Integrations + MCP Tools</td><td><span class="badge-ok">Verified</span></td><td>Signed sandbox payment webhooks, protected local storage/streaming, 6 MCP tools</td></tr>
     <tr><td>09</td><td>Docker LMS + AI Runtime</td><td><span class="badge-ok">Verified</span></td><td>7-service Docker Compose stack healthy, non-root UIDs, live BullMQ job, restart &amp; graceful shutdown</td></tr>
     <tr><td>10</td><td>Git &amp; Content/Prompt Governance</td><td><span class="badge-ok">Verified</span></td><td>PR template, CODEOWNERS, <code>CourseVersion</code>, <code>AssessmentVersion</code>, <code>PromptVersion</code> rollback</td></tr>
-    <tr><td>11</td><td>CI/CD + AI Quality Gates</td><td><span class="badge-ok">Verified</span></td><td>Hosted GitHub Actions Run #50157907353 green across all 3 jobs (Postgres, Redis, Playwright, Docker)</td></tr>
+    <tr><td>11</td><td>CI/CD + AI Quality Gates</td><td><span class="badge-ok">Verified</span></td><td>Hosted GitHub Actions Run #50166896121 green across all 3 jobs (Postgres, Redis, Playwright, Docker)</td></tr>
     <tr><td>12</td><td>Testing + AI Safety Evaluation</td><td><span class="badge-ok">Verified</span></td><td>Golden eval gate 7/7 (0 security failures), API 11/11, Python 9/9, Web 1/1, Shared 3/3, Playwright 6/6</td></tr>
     <tr><td>13</td><td>API &amp; Tool Documentation</td><td><span class="badge-ok">Verified</span></td><td>OpenAPI 3.1 JSON + Swagger UI + Postman collection + AI/MCP docs</td></tr>
-    <tr><td>14</td><td>Cloud Deployment &amp; Observability</td><td><span class="badge-part">Partial</span></td><td>Local observability, demo-switcher prod guard &amp; <code>render.yaml</code> verified; Railway Free plan limit reached</td></tr>
+    <tr><td>14</td><td>Cloud Deployment &amp; Observability</td><td><span class="badge-ok">Verified</span></td><td>Live Render + Neon + Upstash HTTPS deployment verified (all 5 roles, AI RAG, BullMQ, prod demo guard)</td></tr>
     <tr><td>15</td><td>Incident Simulation &amp; Resilience</td><td><span class="badge-ok">Verified</span></td><td>Kill switch (503 AI / 200 Catalog), prompt rollback, Redis outbox fallback, pg_restore</td></tr>
   </table>
 

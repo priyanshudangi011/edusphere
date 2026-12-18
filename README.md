@@ -2,8 +2,11 @@
 
 **Owner:** Priyanshu Dangi (`priyanshudangi011`)  
 **GitHub Repository:** https://github.com/priyanshudangi011/edusphere  
-**Hosted CI Run:** https://github.com/priyanshudangi011/edusphere/actions/runs/50157907353  
-**Stack:** Next.js 15 (App Router, React 19, Tailwind CSS, TanStack Query) • Express.js (TypeScript) • PostgreSQL + Prisma ORM • Redis + BullMQ • Python 3.11 + FastAPI + Pydantic + pytest
+**Live Website:** https://edusphere-web-x409.onrender.com  
+**Live Express API:** https://edusphere-api-x409.onrender.com/api/v1/health  
+**Live FastAPI AI Service:** https://edusphere-learning-ai-x409.onrender.com/health  
+**Hosted CI Run:** https://github.com/priyanshudangi011/edusphere/actions/runs/50166896121  
+**Stack:** Next.js 15 (App Router, React 19, Tailwind CSS, TanStack Query) • Express.js (TypeScript) • Neon PostgreSQL + Prisma ORM • Upstash Redis + BullMQ • Python 3.11 + FastAPI + Pydantic + pytest
 
 ## Quick Start (Docker Compose — Complete Stack)
 ```powershell

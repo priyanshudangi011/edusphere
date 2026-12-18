@@ -1,9 +1,12 @@
 # EduSphere Deployment & Observability Guide
 
-## 1. Cloud Hosting Inspection & Blocker Record
-- **Railway Inspection (`priyanshudangi011@gmail.com`):** Account workspace `priyanshudangi011's Projects` (`e1953053-6689-4218-9366-f02b6a451a21`) already hosts `marketsphere` with 5 active services (`Postgres`, `Redis`, `ai-recommender`, `web`, `api`), which were left completely untouched. Attempting to provision isolated EduSphere services (`edusphere`, ID `c88c4af8-c2f2-47b7-8a30-3a1f1f79152d`) returned: `Free plan resource provision limit exceeded. Please upgrade to provision more resources!`
-- **Render Inspection:** No local Render CLI/credentials exist. A complete free-tier `render.yaml` Blueprint is included at the repository root for zero-friction deployment once a Render account is linked.
-- **No Unapproved Charges:** Consistent with project rules, no paid hosting upgrades were triggered without approval.
+## 1. Live Isolated Cloud Deployment (Render + Neon + Upstash)
+- **Web Frontend:** https://edusphere-web-x409.onrender.com (`edusphere-web-x409`, Render Free Docker Web Service, Singapore)
+- **Express API:** https://edusphere-api-x409.onrender.com/api/v1 (`edusphere-api-x409`, Render Free Docker Web Service, Singapore)
+- **FastAPI AI Service:** https://edusphere-learning-ai-x409.onrender.com (`edusphere-learning-ai-x409`, Render Free Docker Web Service, Singapore; `/internal/*` guarded by HMAC `SERVICE_TO_SERVICE_SECRET`)
+- **Authoritative PostgreSQL:** Isolated **Neon Free-Tier PostgreSQL** (`ap-southeast-1`, SSL required, 2 Prisma migrations applied, 21 courses across 2 tenants seeded)
+- **Redis & BullMQ:** Isolated **Upstash Free-Tier Redis** (`rediss://` TLS enabled, `noeviction`, BullMQ `verify-upstash-1` & live queue metrics verified, low-command embedded worker + 30s PostgreSQL advisory-lock outbox poller)
+- **Isolation Confirmed:** Existing `worksphere-1` services on Render and `marketsphere` on Railway were untouched. No paid plans were purchased.
 
 ## 2. Production Security & Worker Hardening
 - **Privileged Account Protection:** `apps/web/src/app/login/page.tsx` disables the 1-click synthetic role switcher when `NODE_ENV === 'production'` unless `NEXT_PUBLIC_ENABLE_DEMO_SWITCHER=true` is explicitly set. `packages/database/src/seed.ts` accepts `SEED_ADMIN_PASSWORD` for privileged accounts.

@@ -3,7 +3,10 @@
 - **Student / Owner:** Priyanshu Dangi (`priyanshudangi011`)
 - **Project:** EduSphere — Orion LMS Project 05
 - **GitHub Repository:** https://github.com/priyanshudangi011/edusphere
-- **Hosted CI Evidence:** https://github.com/priyanshudangi011/edusphere/actions/runs/50157907353
+- **Live Website URL:** https://edusphere-web-x409.onrender.com
+- **Live API URL:** https://edusphere-api-x409.onrender.com/api/v1
+- **Live FastAPI URL:** https://edusphere-learning-ai-x409.onrender.com
+- **Hosted CI Evidence:** https://github.com/priyanshudangi011/edusphere/actions/runs/50166896121
 
 | # | Assessment & AI Extension | Key Implementation Files | Verification Evidence | Status |
 | --- | --- | --- | --- | --- |
@@ -17,8 +20,8 @@
 | **08** | EdTech Integrations + Controlled Tools & MCP | `apps/api/src/modules/payments/payments.routes.ts`, `apps/api/src/modules/notifications/notifications.routes.ts`, `apps/api/src/lib/storage.ts`, `services/learning-ai/edusphere_ai/agent_state.py` | Signed sandbox payment webhooks + deduplication, protected signed download/video endpoints, 6 MCP tool schemas | **Verified** |
 | **09** | Docker LMS Environment + Containerized AI Runtime | `docker-compose.yml`, `docker-compose.dev.yml`, `apps/api/Dockerfile`, `apps/web/Dockerfile`, `services/learning-ai/Dockerfile`, `docs/evidence/docker_runtime.txt` | Full 7-service Docker Compose build & startup (`postgres`, `redis`, `db-init`, `learning-ai`, `api`, `worker`, `web`), non-root UIDs, live BullMQ completion, restart recovery, graceful shutdown & Playwright E2E against Compose stack | **Verified** |
 | **10** | Git & Course-Content Governance + Versioned Prompts & Agents | `.github/PULL_REQUEST_TEMPLATE.md`, `.github/CODEOWNERS`, `docs/MIGRATION_CHECKLIST.md`, `CourseVersion`, `AssessmentVersion`, `PromptVersion` | Meaningful Git commit history, course/assessment versioning tests, prompt rollback (`v2.0.0` <-> `v1.0.0`) verified | **Verified** |
-| **11** | LMS CI/CD + AI Quality Gates | `.github/workflows/ci.yml` | Hosted GitHub Actions CI run `50157907353` passed all 3 jobs (`Typecheck/Lint/Unit/DB+Redis/Playwright/Pytest`, `Secret Scan/Audit/Docker Build`, `Controlled Staging Deploy`) | **Verified** |
+| **11** | LMS CI/CD + AI Quality Gates | `.github/workflows/ci.yml` | Hosted GitHub Actions CI run `50166896121` passed all 3 jobs (`Typecheck/Lint/Unit/DB+Redis/Playwright/Pytest`, `Secret Scan/Audit/Docker Build`, `Controlled Staging Deploy`) | **Verified** |
 | **12** | Learning Workflow Testing + AI Safety & Regression Evaluation | `apps/api/src/__tests__/*`, `services/learning-ai/evals/golden_dataset.json`, `apps/web/e2e/edusphere.spec.ts` | Golden eval 7/7 (0 security failures), API 11/11, Python 9/9, Web 1/1, Shared 3/3, Playwright 6/6 | **Verified** |
 | **13** | LMS API Documentation + AI & Tool Documentation | `apps/api/src/modules/docs/openapi.routes.ts`, `docs/openapi.json`, `docs/edusphere.postman_collection.json`, `docs/AI_ARCHITECTURE.md` | Live `/api/v1/openapi.json` & `/api/v1/docs` verified (`200 OK`) + exported OpenAPI JSON & Postman collection | **Verified** |
-| **14** | LMS Deployment + AI Observability | `docs/DEPLOYMENT.md`, `render.yaml`, `apps/api/src/server.ts`, `apps/api/src/modules/admin/admin.routes.ts` | Local AI observability, health checks, advisory-lock outbox poller & production demo-guard verified; **live cloud provisioning blocked on Railway Free plan limit** (`Free plan resource provision limit exceeded` while leaving `marketsphere` untouched) and no Render credentials configured locally | **Partial** |
+| **14** | LMS Deployment + AI Observability | `render.yaml`, `docs/DEPLOYMENT.md`, `apps/api/src/server.ts`, `apps/web/src/app/api/v1/[...path]/route.ts` | Live HTTPS deployment on Render (`edusphere-web-x409`, `edusphere-api-x409`, `edusphere-learning-ai-x409`) backed by Neon PostgreSQL & Upstash TLS Redis/BullMQ; all 5 roles, AI assistant, DB persistence, production account protection & Playwright live checks passed (`0` console errors) | **Verified** |
 | **15** | LMS Incident Simulation + Agentic Operational Resilience | `docs/INCIDENT_REPORTS.md`, `scripts/verify-incidents.mjs`, `scripts/backup-db.ps1`, `scripts/restore-db.ps1` | AI kill switch, prompt rollback, Redis outbox fallback, concurrency/tampering defenses, and `pg_dump`/`pg_restore` (21/21 courses) executed | **Verified** |

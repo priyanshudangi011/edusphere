@@ -3,8 +3,11 @@
 - **Owner:** Priyanshu Dangi (`priyanshudangi011`)
 - **Project Directory:** `C:\Users\priyanshu\.gemini\antigravity\scratch\EduSphere`
 - **GitHub Repository:** https://github.com/priyanshudangi011/edusphere
-- **Hosted CI Run:** https://github.com/priyanshudangi011/edusphere/actions/runs/50157907353
-- **Status:** 14/15 Assessments Verified; Assessment 14 Partial (Railway Free Plan Quota Blocker Documented)
+- **Live Website:** https://edusphere-web-x409.onrender.com
+- **Live API:** https://edusphere-api-x409.onrender.com/api/v1
+- **Live FastAPI:** https://edusphere-learning-ai-x409.onrender.com
+- **Hosted CI Run:** https://github.com/priyanshudangi011/edusphere/actions/runs/50166896121
+- **Status:** 15/15 Assessments Verified (Local, Docker Compose, GitHub Actions CI, and Live Render + Neon + Upstash Deployment)
 
 ## Milestones
 - [x] Step 1: Workspace isolation check & monorepo directory creation
@@ -18,5 +21,5 @@
 - [x] Step 9: Comprehensive automated tests (11 API Postgres/Redis, 9 pytest, 6 Playwright E2E, 3 Shared, 1 Web RTL) & desktop/mobile screenshots
 - [x] Step 10: Docker Compose 7-service stack, BullMQ queue execution, restart recovery, graceful shutdown, incident drills & `pg_dump`/`pg_restore`
 - [x] Step 11: Public GitHub repository `priyanshudangi011/edusphere` created & hosted GitHub Actions CI passed (all 3 jobs green)
-- [!] Step 12: Cloud deployment inspected — Railway Free plan resource limit reached due to existing `marketsphere` project; `render.yaml` Blueprint & `DEPLOYMENT.md` documented cleanly without incurring paid charges
+- [x] Step 12: Live cloud deployment completed on Render Free Web Services + Neon Free PostgreSQL + Upstash Free TLS Redis/BullMQ (keeping WorkSphere/MarketSphere untouched), all 5 roles, AI assistant, and production account protection verified
 - [x] Step 13: Final regression, traceability report, OpenAPI/Postman & submission PDF (`docs/EduSphere_Submission_Priyanshu_Dangi.pdf`)
