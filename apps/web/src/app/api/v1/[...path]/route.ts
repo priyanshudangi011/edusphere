@@ -11,6 +11,9 @@ function getUpstreamBase(): string {
   if (raw.includes('localhost') || raw.includes('127.0.0.1') || raw.includes(':')) {
     return `http://${raw}`;
   }
+  if (!raw.includes('.')) {
+    return `https://${raw}.onrender.com`;
+  }
   return `https://${raw}`;
 }
 
@@ -63,3 +66,4 @@ export const POST = proxyRequest;
 export const PUT = proxyRequest;
 export const PATCH = proxyRequest;
 export const DELETE = proxyRequest;
+

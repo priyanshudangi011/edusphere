@@ -11,6 +11,7 @@ const parseOrigins = (raw: string | undefined): string[] =>
       const trimmed = s.trim();
       if (!trimmed) return '';
       if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+      if (!trimmed.includes('.')) return `https://${trimmed}.onrender.com`;
       return `https://${trimmed}`;
     })
     .filter(Boolean);
@@ -19,6 +20,7 @@ const normalizeServiceUrl = (raw: string | undefined, fallback: string): string 
   const val = (raw ?? fallback).trim();
   if (val.startsWith('http://') || val.startsWith('https://')) return val;
   if (val.includes('localhost') || val.includes('127.0.0.1')) return `http://${val}`;
+  if (!val.includes('.')) return `https://${val}.onrender.com`;
   return `https://${val}`;
 };
 
